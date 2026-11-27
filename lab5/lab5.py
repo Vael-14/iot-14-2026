@@ -15,9 +15,23 @@ class Candy:
         self.__mass = mass_in_grams
         self.__amount = amount
         self.__price = price
-        self.__type = candy_type
-        print(f"[Constructor] Candy '{self.__name}' created")
+        self.__type = self._validate_type(candy_type)
 
+    @staticmethod
+    def _validate_type(candy_type):
+        if isinstance(candy_type, CandyType):
+            return candy_type
+        try:
+            return CandyType(candy_type)
+        except ValueError:
+            valid = ", ".join(t.name for t in CandyType)
+            raise ValueError(
+                f"Invalid candy type: {candy_type!r}. Expected one of: {valid}"
+            ) from None
+
+    def set_type(self, candy_type):
+        self.__type = self._validate_type(candy_type)
+        
     def __del__(self):
         print(f"[Destructor] Candy '{self.__name}' deleted")
 
@@ -98,7 +112,7 @@ class Dinner:
         return self.__time
 
     def get_candies(self):
-        return self.__candies
+        return tuple(self.__candies)
 
     def set_day(self, day):
         self.__day = day
@@ -107,17 +121,19 @@ class Dinner:
         self.__time = time
 
     def add_candy(self, candy):
+        if not isinstance(candy, Candy):
+            raise TypeError("Expected a Candy instance")
         self.__candies.append(candy)
 
     def remove_candy(self, name):
-        for candy in self.__candies:
-            if candy.get_name() == name:
-                self.__candies.remove(candy)
-                print(f"Candy '{name}' removed from dinner")
-                return
-        print(f"Candy '{name}' not found")
+        before = len(self.__candies)
+        self.__candies = [c for c in self.__candies if c.get_name() != name]
+        if len(self.__candies) < before:
+            print(f"Candy '{name}' removed from dinner")
+        else:
+            print(f"Candy '{name}' not found")
 
-    def findTheMostExpensiveCandies(self, candies, name=None):
+    def find_the_most_expensive_candies(self, candies, name=None):
         if name is None:
             found = list(candies)
         else:
