@@ -1,7 +1,4 @@
 from abc import ABC, abstractmethod
-from enum import Enum, auto
-from functools import wraps
-
 
 
 class Candy(ABC):
